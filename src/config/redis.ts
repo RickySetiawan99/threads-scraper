@@ -1,7 +1,7 @@
 import { ConnectionOptions } from 'bullmq';
 import Redis from 'ioredis';
 
-const DEFAULT_REDIS_URL = process.env.REDIS_URL || "rediss://default:gQAAAAAAAtBOAAIgcDJkZDJkYjlmZWU4ZWY0ZjlhOWQxZGJkNjU0YTQ4NTNjZg@enhanced-dragon-184398.upstash.io:6379";
+const DEFAULT_REDIS_URL = process.env.REDIS_URL || '';
 
 function getRedisConnection(): ConnectionOptions {
   if (DEFAULT_REDIS_URL) {
@@ -30,7 +30,9 @@ let rawRedisClient: Redis | null = null;
 export function getRawRedisClient(): Redis {
   if (!rawRedisClient) {
     if (DEFAULT_REDIS_URL) {
-      rawRedisClient = new Redis(DEFAULT_REDIS_URL, { tls: { rejectUnauthorized: false } });
+      rawRedisClient = DEFAULT_REDIS_URL.startsWith('rediss://')
+        ? new Redis(DEFAULT_REDIS_URL, { tls: { rejectUnauthorized: false } })
+        : new Redis(DEFAULT_REDIS_URL);
     } else {
       rawRedisClient = new Redis({
         host: process.env.REDIS_HOST || '127.0.0.1',
